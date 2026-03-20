@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Nigeria Ethics Adventure</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Architects+Daughter&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fdf6e3;
+  --paper:#fff8e7;
+  --ink:#2c1810;
+  --ink2:#5c3d2e;
+  --green:#2d6a4f;
+  --green2:#52b788;
+  --gold:#e9a800;
+  --gold2:#ffd166;
+  --red:#c1121f;
+  --blue:#1d3557;
+  --teal:#457b9d;
+  --purple:#6d28d9;
+  --orange:#f4a261;
+  --accent:#e76f51;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Baloo 2',cursive;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* paper texture overlay */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:block}
+
+/* ====== INTRO ====== */
+#intro{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+  background:radial-gradient(ellipse at 50% 30%,rgba(233,168,0,.15) 0%,transparent 70%);
+}
+.game-title{
+  font-family:'Architects Daughter',cursive;
+  font-size:clamp(2rem,7vw,4.5rem);
+  color:var(--ink);
+  line-height:1.1;
+  margin-bottom:.5rem;
+  text-shadow:3px 3px 0 rgba(233,168,0,.3);
+}
+.game-title span{color:var(--green)}
+.game-subtitle{
+  font-size:1.1rem;color:var(--ink2);font-weight:600;
+  margin-bottom:2rem;letter-spacing:.05em;
+}
+.scroll-box{
+  background:var(--paper);
+  border:3px solid var(--ink2);
+  border-radius:12px;
+  padding:1.5rem 2rem;
+  max-width:580px;
+  font-size:1rem;line-height:1.75;color:var(--ink2);
+  box-shadow:6px 6px 0 rgba(44,24,16,.12);
+  margin-bottom:2rem;text-align:left;
+  position:relative;
+}
+.scroll-box::before{content:'📜';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:2rem}
+.stamp{
+  display:inline-block;
+  border:3px solid var(--red);
+  color:var(--red);
+  font-family:'Architects Daughter',cursive;
+  font-size:1.1rem;
+  padding:.3rem 1rem;
+  border-radius:6px;
+  transform:rotate(-3deg);
+  margin-bottom:1.5rem;
+  letter-spacing:.1em;
+}
+.begin-btn{
+  font-family:'Architects Daughter',cursive;
+  font-size:1.4rem;
+  background:var(--green);
+  color:#fff;
+  border:3px solid var(--ink);
+  padding:.75rem 3rem;
+  border-radius:50px;
+  cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);
+  transition:all .15s;
+}
+.begin-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.begin-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+
+/* ====== MAP ====== */
+#map-screen{padding:1rem;min-height:100vh}
+.map-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.75rem 1rem;
+  background:var(--paper);
+  border:2px solid var(--ink2);
+  border-radius:12px;
+  margin-bottom:1.25rem;
+  box-shadow:3px 3px 0 rgba(44,24,16,.1);
+}
+.map-title{font-family:'Architects Daughter',cursive;font-size:1.3rem;color:var(--green)}
+.integrity-bar{display:flex;align-items:center;gap:.5rem}
+.integrity-label{font-size:.75rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.1em}
+.bar-track{width:120px;height:12px;background:#e0d5c0;border:2px solid var(--ink2);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:4px;transition:width .5s}
+.integrity-num{font-size:.85rem;font-weight:800;color:var(--green)}
+.choices-badge{
+  font-size:.75rem;font-weight:800;
+  background:var(--gold2);
+  border:2px solid var(--gold);
+  border-radius:20px;
+  padding:.2rem .7rem;
+  color:var(--ink);
+}
+
+/* SVG MAP */
+.map-wrap{position:relative;width:100%;max-width:700px;margin:0 auto}
+svg.nigeria-map{width:100%;height:auto;cursor:default}
+
+/* city nodes */
+.city-node{cursor:pointer;transition:all .2s}
+.city-node:hover .city-circle{transform:scale(1.15);filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.city-circle{transition:transform .2s}
+.city-label{font-family:'Baloo 2',cursive;font-size:11px;font-weight:700;fill:var(--ink);pointer-events:none}
+
+/* path lines */
+.route-line{stroke:var(--ink2);stroke-width:2;stroke-dasharray:6,4;fill:none;opacity:.4}
+.route-line.active{stroke:var(--green);stroke-dasharray:none;opacity:.7;stroke-width:2.5}
+
+/* ====== CRISIS PANEL ====== */
+#crisis-panel{
+  position:fixed;inset:0;z-index:200;
+  display:none;
+  align-items:center;justify-content:center;
+  background:rgba(44,24,16,.65);
+  backdrop-filter:blur(4px);
+  padding:1rem;
+}
+#crisis-panel.open{display:flex}
+.crisis-card{
+  background:var(--paper);
+  border:3px solid var(--ink);
+  border-radius:18px;
+  padding:1.75rem;
+  max-width:640px;
+  width:100%;
+  box-shadow:8px 8px 0 rgba(44,24,16,.25);
+  animation:slideUp .3s ease;
+  max-height:90vh;
+  overflow-y:auto;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.crisis-city{
+  font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.15em;
+  color:var(--teal);margin-bottom:.25rem;
+}
+.crisis-headline{
+  font-family:'Architects Daughter',cursive;
+  font-size:1.5rem;
+  color:var(--ink);line-height:1.3;
+  margin-bottom:.75rem;
+}
+.crisis-body{
+  font-size:.95rem;line-height:1.75;color:var(--ink2);
+  margin-bottom:1.25rem;
+  border-left:4px solid var(--gold);
+  padding-left:.75rem;
+}
+.crisis-q{
+  font-size:1rem;font-weight:800;color:var(--ink);
+  background:rgba(233,168,0,.15);
+  border:2px solid var(--gold2);
+  border-radius:8px;
+  padding:.75rem 1rem;
+  margin-bottom:1.25rem;
+}
+.choices{display:flex;flex-direction:column;gap:.6rem}
+.choice-btn{
+  background:#fff;
+  border:2px solid var(--ink2);
+  border-radius:10px;
+  padding:.8rem 1.1rem;
+  text-align:left;
+  cursor:pointer;
+  font-family:'Baloo 2',cursive;
+  font-size:.95rem;
+  font-weight:600;
+  color:var(--ink);
+  transition:all .15s;
+  display:flex;gap:.75rem;align-items:flex-start;
+  box-shadow:3px 3px 0 rgba(44,24,16,.08);
+}
+.choice-btn:hover:not(:disabled){
+  background:var(--gold2);border-color:var(--gold);
+  transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(44,24,16,.12);
+}
+.choice-btn:disabled{cursor:default}
+.choice-btn.correct{background:#d8f3dc;border-color:var(--green);color:var(--green)}
+.choice-btn.wrong{background:#ffe5e5;border-color:var(--red);color:var(--red)}
+.choice-btn.reveal{background:#e8f5e9;border-color:var(--green2)}
+.choice-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+
+/* outcome box */
+.outcome-box{
+  display:none;
+  margin-top:1rem;
+  border-radius:10px;
+  padding:1rem 1.25rem;
+  font-size:.9rem;line-height:1.65;
+}
+.outcome-box.show{display:block}
+.outcome-box.good{background:#d8f3dc;border:2px solid var(--green)}
+.outcome-box.bad{background:#ffe5e5;border:2px solid var(--red)}
+.outcome-head{font-weight:800;font-size:1rem;margin-bottom:.3rem}
+.outcome-box.good .outcome-head{color:var(--green)}
+.outcome-box.bad .outcome-head{color:var(--red)}
+.integrity-change{
+  display:inline-block;
+  font-weight:900;font-size:1.1rem;
+  margin-right:.5rem;
+}
+.integrity-change.up{color:var(--green)}
+.integrity-change.down{color:var(--red)}
+
+.continue-btn{
+  font-family:'Architects Daughter',cursive;
+  font-size:1.1rem;
+  background:var(--green);color:#fff;
+  border:2px solid var(--ink);border-radius:30px;
+  padding:.6rem 2rem;cursor:pointer;margin-top:1rem;
+  display:none;box-shadow:3px 3px 0 var(--ink);
+  transition:all .15s;
+}
+.continue-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.continue-btn.show{display:inline-block}
+
+/* ====== RESULTS ====== */
+#results{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,rgba(82,183,136,.15) 0%,transparent 70%);
+}
+.character-card{
+  background:var(--paper);
+  border:3px solid var(--ink);
+  border-radius:18px;
+  padding:2rem;
+  max-width:560px;
+  width:100%;
+  box-shadow:8px 8px 0 rgba(44,24,16,.2);
+  margin:1.5rem 0;
+}
+.char-emoji{font-size:5rem;display:block;margin-bottom:.5rem;animation:wobble 2s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.char-name{
+  font-family:'Architects Daughter',cursive;
+  font-size:1.8rem;color:var(--ink);margin-bottom:.25rem;
+}
+.char-title{
+  font-size:1rem;font-weight:700;
+  color:var(--teal);letter-spacing:.05em;margin-bottom:1rem;
+}
+.char-desc{font-size:.95rem;line-height:1.7;color:var(--ink2)}
+.stat-row{display:flex;gap:1.5rem;justify-content:center;margin:1.5rem 0;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-n{font-family:'Architects Daughter',cursive;font-size:2.5rem;color:var(--green);line-height:1}
+.stat-l{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-top:.2rem}
+.journey-log{max-width:560px;width:100%;text-align:left;margin-bottom:2rem}
+.log-head{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);margin-bottom:.75rem;text-align:center;font-weight:800}
+.log-item{
+  display:flex;gap:.75rem;align-items:center;
+  padding:.6rem 0;border-bottom:1px dashed rgba(44,24,16,.15);
+  font-size:.88rem;font-weight:600;color:var(--ink2);
+}
+.log-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;color:#fff}
+.log-dot.good{background:var(--green)}
+.log-dot.bad{background:var(--red)}
+.play-again-btn{
+  font-family:'Architects Daughter',cursive;
+  font-size:1.3rem;background:var(--green);color:#fff;
+  border:3px solid var(--ink);border-radius:50px;
+  padding:.7rem 2.5rem;cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);transition:all .15s;
+}
+.play-again-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- ======== INTRO ======== -->
+<div class="screen active" id="intro">
+  <h1 class="game-title">The <span>Nigeria</span><br>Ethics Adventure</h1>
+  <p class="game-subtitle">🗺️ A journey through AI, Media & Moral Dilemmas</p>
+  <div class="scroll-box">
+    <strong>Your mission, should you choose to accept it:</strong><br><br>
+    Travel through 6 cities across Nigeria. In each city, a crisis involving <em>AI, data, media ethics, or Artificial Moral Agents</em> has broken out. Your choices will shape your <strong>Integrity Score</strong> — and determine what kind of ethical character you become by journey's end.<br><br>
+    Will you be a <em>Beacon of Virtue</em>... or a <em>Well-Meaning Disaster</em>? 🤷
+  </div>
+  <div class="stamp">CLASSIFIED: DBA 5 ETHICS MISSION</div><br>
+  <button class="begin-btn" onclick="startJourney()">🗺️ Begin the Journey!</button>
+</div>
+
+<!-- ======== MAP ======== -->
+<div class="screen" id="map-screen">
+  <div class="map-header">
+    <span class="map-title">🗺️ Nigeria Ethics Map</span>
+    <div class="integrity-bar">
+      <span class="integrity-label">Integrity</span>
+      <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:100%"></div></div>
+      <span class="integrity-num" id="integrity-num">100</span>
+    </div>
+    <span class="choices-badge" id="choices-badge">0 choices made</span>
+  </div>
+
+  <div class="map-wrap">
+    <svg viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg" class="nigeria-map">
+      <!-- rough Nigeria outline -->
+      <path d="M80,60 L160,40 L260,50 L340,60 L400,90 L420,130 L430,180 L420,230 L400,280 L380,330 L360,370 L320,400 L280,430 L240,450 L200,440 L160,420 L130,390 L100,350 L70,300 L50,250 L40,200 L45,150 L60,100 Z" fill="#c8e6c9" stroke="#5c3d2e" stroke-width="2" opacity=".4"/>
+
+      <!-- route lines -->
+      <line class="route-line" id="line-ab" x1="200" y1="120" x2="320" y2="150"/>
+      <line class="route-line" id="line-bc" x1="320" y1="150" x2="370" y2="240"/>
+      <line class="route-line" id="line-cd" x1="370" y1="240" x2="280" y2="310"/>
+      <line class="route-line" id="line-de" x1="280" y1="310" x2="160" y2="290"/>
+      <line class="route-line" id="line-ef" x1="160" y1="290" x2="130" y2="180"/>
+      <line class="route-line" id="line-fa" x1="130" y1="180" x2="200" y2="120"/>
+
+      <!-- ABUJA (start) -->
+      <g class="city-node" id="node-0" onclick="openCrisis(0)">
+        <circle class="city-circle" cx="230" cy="230" r="22" fill="#e9a800" stroke="#2c1810" stroke-width="2.5"/>
+        <text x="230" y="225" text-anchor="middle" font-size="16" fill="#fff">🏛️</text>
+        <text class="city-label" x="230" y="263" text-anchor="middle">ABUJA</text>
+        <text class="city-label" x="230" y="275" text-anchor="middle" font-size="9" fill="#888">START</text>
+      </g>
+
+      <!-- LAGOS -->
+      <g class="city-node" id="node-1" onclick="openCrisis(1)" style="opacity:.4">
+        <circle class="city-circle" cx="110" cy="360" r="20" fill="#457b9d" stroke="#2c1810" stroke-width="2"/>
+        <text x="110" y="355" text-anchor="middle" font-size="15" fill="#fff">🌊</text>
+        <text class="city-label" x="110" y="388" text-anchor="middle">LAGOS</text>
+      </g>
+
+      <!-- KANO -->
+      <g class="city-node" id="node-2" onclick="openCrisis(2)" style="opacity:.4">
+        <circle class="city-circle" cx="270" cy="120" r="20" fill="#6d28d9" stroke="#2c1810" stroke-width="2"/>
+        <text x="270" y="115" text-anchor="middle" font-size="15" fill="#fff">🏜️</text>
+        <text class="city-label" x="270" y="148" text-anchor="middle">KANO</text>
+      </g>
+
+      <!-- PORT HARCOURT -->
+      <g class="city-node" id="node-3" onclick="openCrisis(3)" style="opacity:.4">
+        <circle class="city-circle" cx="370" cy="360" r="20" fill="#c1121f" stroke="#2c1810" stroke-width="2"/>
+        <text x="370" y="355" text-anchor="middle" font-size="15" fill="#fff">⛽</text>
+        <text class="city-label" x="370" y="388" text-anchor="middle">PORT HARCOURT</text>
+      </g>
+
+      <!-- CALABAR -->
+      <g class="city-node" id="node-4" onclick="openCrisis(4)" style="opacity:.4">
+        <circle class="city-circle" cx="400" cy="270" r="20" fill="#2d6a4f" stroke="#2c1810" stroke-width="2"/>
+        <text x="400" y="265" text-anchor="middle" font-size="15" fill="#fff">🌿</text>
+        <text class="city-label" x="400" y="298" text-anchor="middle">CALABAR</text>
+      </g>
+
+      <!-- ENUGU -->
+      <g class="city-node" id="node-5" onclick="openCrisis(5)" style="opacity:.4">
+        <circle class="city-circle" cx="330" cy="290" r="20" fill="#f4a261" stroke="#2c1810" stroke-width="2"/>
+        <text x="330" y="285" text-anchor="middle" font-size="15" fill="#fff">⛏️</text>
+        <text class="city-label" x="330" y="318" text-anchor="middle">ENUGU</text>
+      </g>
+
+      <!-- path indicator -->
+      <text x="250" y="500" text-anchor="middle" font-size="11" fill="#8878aa" font-family="'Baloo 2',cursive">Tap a city to investigate the crisis!</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ======== CRISIS PANEL ======== -->
+<div id="crisis-panel">
+  <div class="crisis-card">
+    <div class="crisis-city" id="crisis-city"></div>
+    <div class="crisis-headline" id="crisis-headline"></div>
+    <div class="crisis-body" id="crisis-body"></div>
+    <div class="crisis-q" id="crisis-q"></div>
+    <div class="choices" id="choices"></div>
+    <div class="outcome-box" id="outcome-box">
+      <div class="outcome-head" id="outcome-head"></div>
+      <div id="outcome-text"></div>
+    </div>
+    <button class="continue-btn" id="continue-btn" onclick="closeCrisis()">Continue Journey →</button>
+  </div>
+</div>
+
+<!-- ======== RESULTS ======== -->
+<div class="screen" id="results">
+  <h2 style="font-family:'Architects Daughter',cursive;font-size:2rem;margin-bottom:.5rem">Journey Complete!</h2>
+  <p style="color:var(--ink2);margin-bottom:1rem">You have travelled Nigeria and faced its ethical crises. The council has deliberated...</p>
+
+  <div class="character-card">
+    <span class="char-emoji" id="char-emoji">🎓</span>
+    <div class="char-name" id="char-name">The Ethical Wanderer</div>
+    <div class="char-title" id="char-title"></div>
+    <div class="char-desc" id="char-desc"></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="stat-n" id="r-integrity">0</div><div class="stat-l">Final Integrity</div></div>
+    <div class="stat"><div class="stat-n" id="r-correct">0/6</div><div class="stat-l">Good Choices</div></div>
+  </div>
+
+  <div class="journey-log">
+    <div class="log-head">📍 Your Journey Log</div>
+    <div id="log-items"></div>
+  </div>
+
+  <button class="play-again-btn" onclick="restartGame()">🗺️ Journey Again</button>
+</div>
+
+<script>
+const CITIES = [
+  {
+    id:0, name:'ABUJA — The Capital', emoji:'🏛️', color:'#e9a800',
+    headline:'The Government Bot Scandal',
+    body:'The Federal Government has deployed an AI called "GovBot 9000" to handle citizen petitions online. It\'s been responding to complaints, closing cases, and even issuing fines — all without any human reviewing its decisions. Citizens are angry. A senator calls it "the most efficient government official Nigeria has ever had."',
+    q:'As an ethics consultant, what do you recommend?',
+    choices:[
+      {text:'🤖 Keep GovBot! It\'s faster and "objective" — emotions only slow governance down', good:false},
+      {text:'⚖️ Suspend GovBot immediately — algorithmic decisions that affect citizens require human oversight and accountability', good:true},
+      {text:'📊 Let GovBot handle small cases only; have humans review fines over ₦50,000', good:false},
+      {text:'🔄 Retrain GovBot on more Nigerian cultural data — the algorithm just needs more context', good:false},
+    ],
+    goodHead:'✅ Wise Call, Consultant!',
+    goodText:'Sison & Redín remind us: machines cannot be held morally responsible. Only humans can. GovBot is an instrument of production (poiesis) — its "decisions" cannot be voluntary acts. Without a human moral agent accountable for outcomes, citizens have no recourse. You shut it down. The senator is furious. You sleep well.',
+    badHead:'😬 Uh oh...',
+    badText:'GovBot later issues a ₦2 million fine to a market woman for "unauthorized digital trading" — she was just using WhatsApp. There is no one to appeal to. The papers have a field day. Aristotle\'s ghost shakes his head.',
+    integrity:{good:15, bad:-20}
+  },
+  {
+    id:1, name:'LAGOS — The Megacity', emoji:'🌊', color:'#457b9d',
+    headline:'The #BringBackOurGirls Data Heist',
+    body:'A Silicon Valley tech company harvested 8 terabytes of data from Nigerian activists\' social media posts during the #BringBackOurGirls campaign. They\'re now selling "African civic sentiment profiles" to international political consultants. When confronted, their CEO says: "The data was public. We just organized it."',
+    q:'You\'re advising the Nigerian digital rights coalition. What\'s your argument?',
+    choices:[
+      {text:'💰 Sue them for copyright — the posts are creative works and therefore property', good:false},
+      {text:'🌍 Report them to Twitter/Meta for Terms of Service violations', good:false},
+      {text:'🧠 Argue that data generated through civic and human expression embodies moral agency — repurposing it without consent treats citizens as means, not ends (Kant)', good:true},
+      {text:'🤷 It was public data. They have a point. Move on and focus on better privacy settings.', good:false},
+    ],
+    goodHead:'🔥 That\'s the Argument!',
+    goodText:'Excellent! You combine Kantian ethics (treating persons as ends) with Ogunyemi\'s media ethics framework (data as an extension of civic participation). The coalition wins an international arbitration ruling. Nigerian data sovereignty becomes a landmark case. You\'re briefly famous.',
+    badText:'The company walks free and launches "AfriSentiment Pro" — now advertising to political campaigns across 12 countries using profiles built from grieving mothers\' tweets. Kant is spinning in his grave.',
+    badHead:'💔 A Missed Chance...',
+    integrity:{good:15, bad:-15}
+  },
+  {
+    id:2, name:'KANO — The Ancient City', emoji:'🏜️', color:'#6d28d9',
+    headline:'The AI Imam Controversy',
+    body:'A tech startup has launched "ImamBot" — an AI trained on Islamic jurisprudence that issues fatwas (religious rulings) via WhatsApp. It has 2 million users in northern Nigeria. Religious scholars are divided: some say it\'s a useful tool, others say it\'s blasphemy. A user followed ImamBot\'s advice on a medical matter and was seriously harmed.',
+    q:'From a neo-Aristotelian perspective, what\'s the core problem here?',
+    choices:[
+      {text:'🕌 The problem is religious — only ordained scholars can issue fatwas', good:false},
+      {text:'💡 ImamBot cannot perform voluntary action — it has no will, no knowledge of the human\'s full situation, no capacity for practical wisdom (phronesis). Moral guidance requires a human moral agent.', good:true},
+      {text:'⚠️ The startup didn\'t get regulatory approval — that\'s the real issue', good:false},
+      {text:'📱 ImamBot just needs a better disclaimer: "I am not a real Imam"', good:false},
+    ],
+    goodHead:'🎯 Spot On!',
+    goodText:'You identify the fundamental problem: practical wisdom (phronesis) cannot be coded. Guidance that affects human flourishing requires a real moral agent who can see the whole person, exercise judgment in context, and be held accountable. You recommend ImamBot be repositioned as a reference tool only — with a human scholar always in the loop.',
+    badHead:'😅 Close, But...',
+    badText:'ImamBot later advises a user to fast during a medical emergency "for spiritual cleansing." The case goes to court. Aristotle would say: machines govern production (poiesis), not human flourishing. You needed to go deeper.',
+    integrity:{good:15, bad:-15}
+  },
+  {
+    id:3, name:'PORT HARCOURT — The Oil City', emoji:'⛽', color:'#c1121f',
+    headline:'The Algorithmic Oil Spill Cover-Up',
+    body:'An international oil company uses an AI monitoring system to report environmental data to regulators. Activists discover the AI has been "smoothing" pollution readings — technically not lying, but presenting 30-day averages that hide daily spikes. The company says: "The AI reported accurately within its parameters." Communities near the spill have experienced health crises.',
+    q:'A utilitarian argues the company is fine — overall pollution averaged out. A Kantian disagrees. Who\'s right and why?',
+    choices:[
+      {text:'🏭 The utilitarian is right — averages are a legitimate statistical method', good:false},
+      {text:'⚖️ The Kantian is right — using statistical smoothing to hide harm treats affected communities as means to corporate profit, violating their dignity regardless of the "average" outcome', good:true},
+      {text:'🤝 Both are right — this needs a compromise: quarterly averages instead of monthly', good:false},
+      {text:'📋 Neither — this is a regulatory compliance issue, not an ethics issue', good:false},
+    ],
+    goodHead:'💪 Justice Served!',
+    goodText:'Brilliant. The Kantian argument cuts deeper: it doesn\'t matter that averages look acceptable — deliberately obscuring harm to protect profit treats communities as instruments. Combined with media ethics (Ogunyemi: accountability, truth-telling), you build a case that leads to a landmark ruling. Communities are compensated.',
+    badHead:'😬 The Community Suffers...',
+    badText:'The company\'s lawyers use your utilitarian framing to argue "net acceptable harm." The case is dismissed. Kant reminds us: the rightness of an action cannot be determined by averaging out its victims.',
+    integrity:{good:20, bad:-20}
+  },
+  {
+    id:4, name:'CALABAR — City of Culture', emoji:'🌿', color:'#2d6a4f',
+    headline:'The Robot Journalist\'s Scoop',
+    body:'Calabar\'s leading newspaper has replaced 60% of its staff with an AI writing system called "NaijaBot Press." NaijaBot has published 1,200 articles in 3 months — faster and cheaper than any human team. It recently published a story about a local politician that contained accurate facts but was assembled from context that made innocent activities look suspicious. The politician\'s reputation was destroyed.',
+    q:'Ogunyemi\'s media ethics framework asks: what went wrong here?',
+    choices:[
+      {text:'📰 NaijaBot used wrong sources — it just needs better data training', good:false},
+      {text:'⚡ The newspaper moved too fast — it should have published fewer articles', good:false},
+      {text:'🧑‍⚖️ The newspaper removed the accountable human moral agent from journalism. Truth-telling, harm minimization, and accountability require human judgment — not just accurate data assembly.', good:true},
+      {text:'💼 The politician should have hired better PR to manage his digital footprint', good:false},
+    ],
+    goodHead:'📰 The Editor Agrees!',
+    goodText:'You\'ve nailed it. Ogunyemi\'s framework insists journalism is a moral practice — not just information delivery. It requires human virtues: truth-seeking, independence, the courage to verify, and accountability for harm caused. NaijaBot can assemble facts but cannot exercise these virtues. The newspaper is forced to reinstate human editors.',
+    badHead:'🗞️ The Paper Doubles Down...',
+    badText:'NaijaBot publishes 47 more "accurate but harmful" stories before a lawsuit shuts it down. The newspaper\'s reputation never recovers. The lesson: data assembly ≠ journalism. Excellence in production (poiesis) is not the same as virtue in practice (praxis).',
+    integrity:{good:15, bad:-15}
+  },
+  {
+    id:5, name:'ENUGU — The Coal City', emoji:'⛏️', color:'#f4a261',
+    headline:'The AMA Moral Deskilling Crisis',
+    body:'Enugu University has integrated an AI ethics advisor into its DBA programme. Students submit dilemmas; the AI returns perfect neo-Aristotelian analyses. After two years, a shocking trend emerges: students can explain what the AI says, but cannot reason through an ethical dilemma themselves when the AI is unavailable. The Dean asks: "Is this moral deskilling?"',
+    q:'You are the final voice before the Dean decides. What do you say?',
+    choices:[
+      {text:'🤖 No — the AI produces better analysis than students ever could. Outsourcing is efficient.', good:false},
+      {text:'📚 Yes — moral reasoning is a practice (praxis). Like a muscle, virtue (arete) atrophies when outsourced. The AI should be a reference, not a replacement for student reasoning.', good:true},
+      {text:'🎓 Yes, but only for weak students — strong students will be fine', good:false},
+      {text:'⚙️ The real problem is the AI\'s outputs aren\'t diverse enough — upgrade the model', good:false},
+    ],
+    goodHead:'🎓 Wisdom Granted!',
+    goodText:'Shannon Vallor calls this "moral deskilling" — and Sison & Redín agree: virtues are cultivated through praxis, repeated voluntary action toward flourishing. If students never make the difficult choice themselves, they never develop practical wisdom (phronesis). The AI is retained as a reference tool only. Students must reason first, then compare.',
+    badHead:'📉 A Generation Lost...',
+    badText:'Five years later, graduates of the programme are brilliant at citing AI analyses but helpless in real ethical crises. They know what Aristotle said about voluntary action — they just cannot perform one themselves. The irony is not lost on anyone.',
+    integrity:{good:20, bad:-20}
+  }
+];
+
+const ORDER = [0,1,2,3,4,5];
+let integrity = 100;
+let choicesMade = 0;
+let correctChoices = 0;
+let currentCityIdx = 0;
+let cityLog = [];
+let crisisAnswered = false;
+
+function startJourney(){
+  document.getElementById('intro').classList.remove('active');
+  document.getElementById('map-screen').classList.add('active');
+  unlockCity(0);
+}
+
+function unlockCity(idx){
+  const node = document.getElementById('node-'+idx);
+  if(node) node.style.opacity='1';
+}
+
+function updateIntegrityBar(){
+  const pct = Math.max(0,Math.min(100,integrity));
+  document.getElementById('bar-fill').style.width=pct+'%';
+  document.getElementById('integrity-num').textContent=Math.round(pct);
+  const fill = document.getElementById('bar-fill');
+  if(pct>60) fill.style.background='linear-gradient(90deg,#52b788,#2d6a4f)';
+  else if(pct>30) fill.style.background='linear-gradient(90deg,#ffd166,#e9a800)';
+  else fill.style.background='linear-gradient(90deg,#e63946,#c1121f)';
+}
+
+function openCrisis(idx){
+  if(idx !== ORDER[currentCityIdx]) {
+    // show hint
+    const names=['Abuja','Lagos','Kano','Port Harcourt','Calabar','Enugu'];
+    alert(`📍 You must complete ${names[ORDER[currentCityIdx]]} first! Follow the journey in order.`);
+    return;
+  }
+  crisisAnswered = false;
+  const city = CITIES[idx];
+  document.getElementById('crisis-city').textContent='📍 '+city.name;
+  document.getElementById('crisis-headline').textContent=city.headline;
+  document.getElementById('crisis-body').textContent=city.body;
+  document.getElementById('crisis-q').textContent='❓ '+city.q;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML='';
+  city.choices.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-icon">${c.text.substring(0,2)}</span><span>${c.text.substring(2)}</span>`;
+    btn.onclick=()=>makeChoice(idx, i, btn);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('outcome-box').className='outcome-box';
+  document.getElementById('continue-btn').className='continue-btn';
+  document.getElementById('crisis-panel').classList.add('open');
+}
+
+function makeChoice(cityIdx, choiceIdx, btn){
+  if(crisisAnswered) return;
+  crisisAnswered = true;
+  const city = CITIES[cityIdx];
+  const choice = city.choices[choiceIdx];
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b=>b.disabled=true);
+
+  const correctIdx = city.choices.findIndex(c=>c.good);
+
+  if(choice.good){
+    btn.classList.add('correct');
+    integrity = Math.min(100, integrity + city.integrity.good);
+    correctChoices++;
+    cityLog.push({city:city.name, good:true});
+    showOutcome(true, city.goodHead, city.goodText);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice-btn')[correctIdx].classList.add('reveal');
+    integrity = Math.max(0, integrity + city.integrity.bad);
+    cityLog.push({city:city.name, good:false});
+    showOutcome(false, city.badHead, city.badText);
+  }
+
+  choicesMade++;
+  updateIntegrityBar();
+  document.getElementById('choices-badge').textContent=choicesMade+' choices made';
+  document.getElementById('continue-btn').className='continue-btn show';
+}
+
+function showOutcome(good, head, text){
+  const box = document.getElementById('outcome-box');
+  box.className='outcome-box show '+(good?'good':'bad');
+  document.getElementById('outcome-head').textContent=head;
+  document.getElementById('outcome-text').textContent=text;
+}
+
+function closeCrisis(){
+  document.getElementById('crisis-panel').classList.remove('open');
+  currentCityIdx++;
+  // mark city done
+  const doneNode = document.getElementById('node-'+ORDER[currentCityIdx-1]);
+  if(doneNode){
+    const circle = doneNode.querySelector('.city-circle');
+    if(circle) circle.setAttribute('fill','#aaa');
+    doneNode.style.cursor='default';
+    doneNode.onclick=null;
+  }
+  if(currentCityIdx>=ORDER.length){
+    setTimeout(showResults, 400);
+  } else {
+    unlockCity(ORDER[currentCityIdx]);
+  }
+}
+
+const CHARACTERS = [
+  {
+    min:90,
+    emoji:'🦅',
+    name:'The Virtuous Eagle of Lagos',
+    title:'Bearer of Practical Wisdom | Phronesis Champion 2026',
+    desc:'You soared above every ethical crisis with the grace of a neo-Aristotelian master. Aristotle himself would offer you a chair. Kant would nod solemnly. Ogunyemi would cite you in her next paper. Nigeria\'s data is safe, its journalists accountable, and its AIs firmly in their lane. You are the rare thing: someone who actually gets it.'
+  },
+  {
+    min:70,
+    emoji:'🦉',
+    name:'The Thoughtful Owl of Abuja',
+    title:'Reliable Ethical Reasoner | Almost Always Right',
+    desc:'You made mostly sound choices with occasional wobbles. You understand the difference between poiesis and praxis, even if you sometimes forget under pressure. Your integrity is intact, your reasoning solid. A career in ethics consulting awaits — just review your Kantian arguments before the next crisis.'
+  },
+  {
+    min:50,
+    emoji:'🦊',
+    name:'The Clever Fox of Enugu',
+    title:'Well-Intentioned Pragmatist | Mixed Results',
+    desc:'You meant well. You really did. But a few of your choices had Aristotle raising an eyebrow and Ogunyemi quietly updating her lecture slides. You understand that AI can\'t be moral — but you sometimes get seduced by efficiency arguments. Your integrity survived, barely. More Sison & Redín reading recommended.'
+  },
+  {
+    min:20,
+    emoji:'🦤',
+    name:'The Confused Dodo of Kano',
+    title:'Recovering from Ethical Setbacks | Still Trying',
+    desc:'Nigeria\'s crises tested you and... they mostly won. GovBot is still running. The data company made a profit. ImamBot issued three more questionable fatwas. But here\'s the thing — you showed up. Not everyone does. Re-read the Ogunyemi chapter, revisit the distinction between praxis and poiesis, and try again. We believe in you. Marginally.'
+  },
+  {
+    min:0,
+    emoji:'🐔',
+    name:'The Well-Meaning Chicken of Lagos',
+    title:'Ethical Aspirant | Needs Significant Development',
+    desc:'Something went very wrong on your journey and we\'re not entirely sure what. Your integrity is in the single digits. Somewhere in Nigeria, a GovBot is still issuing unlawful fines, an oil company is averaging out a community\'s suffering, and NaijaBot has destroyed three more reputations. This is fine. (It is not fine.) Start over. Read everything. Then read it again.'
+  }
+];
+
+function showResults(){
+  document.getElementById('map-screen').classList.remove('active');
+  document.getElementById('results').classList.add('active');
+
+  const char = CHARACTERS.find(c=>integrity>=c.min)||CHARACTERS[CHARACTERS.length-1];
+  document.getElementById('char-emoji').textContent=char.emoji;
+  document.getElementById('char-name').textContent=char.name;
+  document.getElementById('char-title').textContent=char.title;
+  document.getElementById('char-desc').textContent=char.desc;
+  document.getElementById('r-integrity').textContent=Math.round(integrity);
+  document.getElementById('r-correct').textContent=correctChoices+'/6';
+
+  const logEl=document.getElementById('log-items');
+  logEl.innerHTML='';
+  cityLog.forEach(l=>{
+    const d=document.createElement('div');
+    d.className='log-item';
+    d.innerHTML=`<div class="log-dot ${l.good?'good':'bad'}">${l.good?'✓':'✗'}</div><span>${l.city}</span>`;
+    logEl.appendChild(d);
+  });
+}
+
+function restartGame(){
+  integrity=100; choicesMade=0; correctChoices=0; currentCityIdx=0; cityLog=[]; crisisAnswered=false;
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('map-screen').classList.remove('active');
+  // reset nodes
+  CITIES.forEach((_,i)=>{
+    const node=document.getElementById('node-'+i);
+    if(node){
+      node.style.opacity=i===0?'1':'.4';
+      node.style.cursor='pointer';
+      const circle=node.querySelector('.city-circle');
+      if(circle) circle.setAttribute('fill',CITIES[i].color);
+      node.onclick=()=>openCrisis(i);
+    }
+  });
+  updateIntegrityBar();
+  document.getElementById('choices-badge').textContent='0 choices made';
+  document.getElementById('intro').classList.add('active');
+}
+</script>
+</body>
+</html>
